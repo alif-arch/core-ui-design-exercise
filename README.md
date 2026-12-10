@@ -6,7 +6,7 @@ A case study by Alif Ishmam. It covers one donut chart card, designed for a conc
 - **Figma file:** https://www.figma.com/design/oyRdRL9aQgBa4i4IXeIrhe/Epsilon-Design-Test?node-id=1-15
 - **CORE UI docs:** https://coreui.epsilon.com/
 
-![The donut card, Wide size: campaign spend by channel, with the total in the center and a legend table](img/readme-card.png)
+![The donut card, Wide size: campaign spend by channel, with the accent rule, campaign eyebrow, total in the center and a legend table](img/readme-card.png)
 
 The live version is interactive. You can drill into a channel, switch states and breakpoints, replay the motion at quarter speed, and view it in Light or Dark mode, on desktop or on a phone.
 
