@@ -937,7 +937,7 @@ function tweenArcs(cs,from,to,dur,fn,stagger=0){return new Promise(res=>{const t
   e<total?requestAnimationFrame(step):res()};requestAnimationFrame(step)})}
 function donut(slot,o){ /* o: {layout, view, footer, dark, live, onState, data, table, title, onOpt} */
  const D=o.data||D0;
- const R=70,C=C_;let lvl=null,sel=-1,hov=-1,view=o.view,busy=false,lastF=-1,tbl=!!o.table,fon=o.footer!==false,ttl=o.title||null;
+ const R=70,C=C_;let lvl=null,sel=-1,hov=-1,view=o.view,busy=false,lastF=-1,tbl=!!o.table,fon=o.footer===true,ttl=o.title||null;
   const opt=p=>o.onOpt&&o.onOpt(p),still=()=>reduceM()||tbl;
  if(view==='Drilled')lvl=0;if(view==='Selected')sel=2;
  const L=o.layout,tile=L==='Tile',showSpend=L!=='Compact'&&!tile;
@@ -1060,8 +1060,8 @@ const A=['Started from CORE UI\'s own Radial (Donut) chart in Storybook: its leg
  'Added Loading, Empty and Error views, reusing the Button component for actions.',
  'Sized the four layouts from CORE UI breakpoints and the 12-column grid.',
  'In Dark mode, darker child shades vanished on the card, so children step lighter there instead.'];
-const S={ax:0,ug:0,lib:0,dark:false,view:'Live',size:matchMedia('(max-width:760px)').matches?'Stacked':'Wide',w:480,footer:'On',table:false,title:null,data:'Typical'};
-const card=(el,o)=>{el.style.width=o.w+'px';return donut(el,{data:o.data,layout:o.layout,view:o.view,footer:o.footer!==false,table:o.table,title:o.title,onOpt:o.onOpt,dark:S.dark,live:o.live!==false})};
+const S={ax:0,ug:0,lib:0,dark:false,view:'Live',size:matchMedia('(max-width:760px)').matches?'Stacked':'Wide',w:480,footer:'Off',table:false,title:null,data:'Typical'};
+const card=(el,o)=>{el.style.width=o.w+'px';return donut(el,{data:o.data,layout:o.layout,view:o.view,footer:o.footer===true,table:o.table,title:o.title,onOpt:o.onOpt,dark:S.dark,live:o.live!==false})};
 const sg=(k,opts,v,lab)=>`<span>${lab}</span><div class="sg" role="group" aria-label="${lab}">${opts.map(o=>`<button data-k="${k}" data-v="${o}" aria-pressed="${String(o)===String(v)}">${o}</button>`).join('')}</div>`;
 /* ---------- step 3: how CORE UI got into Figma (tabs) ---------- */
 const LBT=['Connect','Import','Build and scale','Fixed by hand'];
@@ -1134,7 +1134,7 @@ const MOTL={hover:[650,[['Segment grows, others dim to 30%',0,150]]],
  rm:[400,[['Crossfade to the new view',0,150]]]};
 function moLab(sl){const box=$('.mo',sl),el=$('#moCard',sl),tlEl=$('#moTl',sl);let api,state='Overview',loop=0,pt=0;
  TS=MO.ts;window.__rm=MO.rm;
- const build=()=>{const mw=Math.min(480,el.parentElement.clientWidth||480);el.style.width=mw+'px';api=donut(el,{layout:mw<380?'Stacked':'Compact',view:'Overview',footer:true,dark:S.dark,live:true,onState:st=>{state=st;sync()}});state='Overview';sync()};
+ const build=()=>{const mw=Math.min(480,el.parentElement.clientWidth||480);el.style.width=mw+'px';api=donut(el,{layout:mw<380?'Stacked':'Compact',view:'Overview',footer:false,dark:S.dark,live:true,onState:st=>{state=st;sync()}});state='Overview';sync()};
  const sync=()=>{const b=$('[data-mo="back"]',sl);if(b)b.disabled=state!=='Drilled'};
  const tl=(k,play)=>{const key=MO.rm&&k!=='hover'&&k!=='select'?'rm':k,[tot,ph]=MOTL[key];const ticks=[];for(let t=0;t<=tot;t+=100)ticks.push(t);
   tlEl.innerHTML=`<div class="mo-tlh"><b>${MOA.find(a=>a[0]===k)[1]}</b><span>${MO.rm&&key==='rm'?'Reduced motion · ':''}${ph.reduce((a,p)=>Math.max(a,p[2]),0)}ms${MO.ts>1?' · shown at 0.25×':''}</span></div>
@@ -1341,7 +1341,7 @@ function story(sl){
  function reveal(anim){if(api)return;const m=$('.sx-main',box);
   if(m){m.classList.remove('pre');if(anim){m.classList.add('rev');$('.sx-lc',m).classList.add('draw')}}
   const slot=$('#ctxCard',box);if(!slot)return;if(anim){slot.classList.add('assemble');setTimeout(()=>slot.classList.remove('assemble'),1400)}
-  api=donut(slot,{layout:'Compact',view:'Overview',footer:true,dark:S.dark,live:true,onState:(st,ch)=>link(st==='Drilled'?ch:null)})}
+  api=donut(slot,{layout:'Compact',view:'Overview',footer:false,dark:S.dark,live:true,onState:(st,ch)=>link(st==='Drilled'?ch:null)})}
  function phoneOn(){if(papi)return;$('.phpos',box)?.classList.add('on');const el=$('#ctxCardM',box);papi=card(el,{w:338,layout:'Stacked',view:'Overview'});
   const sc=$('.pscroll',box);if(sc)setTimeout(()=>sc.scrollTo({top:el.offsetTop-12,behavior:reduce?'auto':'smooth'}),narrow.matches?0:450)}
  function finish(){reveal(false);const s=$('#dbSearch',box);if(s){s.classList.remove('focus');$('.sugg',s).hidden=true}}
