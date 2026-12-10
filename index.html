@@ -389,8 +389,8 @@ input[type=range]{width:min(420px,60vw);accent-color:#0063e5}
 /* ---------- Donut card ---------- */
 .dc{background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:24px;width:100%;font-size:13px}
 .dc-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.dc{position:relative}
-.dc::before{content:"";position:absolute;top:-1px;left:-1px;right:-1px;height:9px;border-radius:8px 8px 0 0;background:var(--accent);clip-path:inset(0 0 5px 0);pointer-events:none;z-index:1}/* 4px accent rule; drawn 9px tall and clipped so its corners follow the card's 8px radius */
+.dc,.sx-br{position:relative;border-top-color:var(--accent)!important}
+.dc::before,.sx-br::before{content:"";position:absolute;top:0;left:0;right:0;height:8px;border-radius:7px 7px 0 0;background:var(--accent);clip-path:inset(0 0 5px 0);pointer-events:none;z-index:1}/* 4px accent rule = accent top border + 3px inside it; drawn 8px tall and clipped so the corners follow the card's radius, even when the card clips its overflow */
 .dc-e{color:var(--accent);font-size:11px;line-height:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
 .dc-t{font-weight:700;font-size:20px;line-height:26px}.dc-s{color:var(--ink2);font-size:12px;line-height:16px;margin-top:2px}
 .dc-tools{display:flex;gap:4px;color:var(--ink2)}.dc-tools span{display:grid;place-items:center;width:28px;height:28px;border-radius:4px}
@@ -500,8 +500,8 @@ html.dark .s1.c .dev-laptop .scr{box-shadow:0 0 0 1px rgba(102,168,255,.22),0 24
 .sx-live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);margin-right:8px}.sx-live i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
 .sx-date{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:4px;font-size:14px}.sx-date .i{width:14px;height:14px}
 /* KPI tiles: label / value + delta pill / caption / sparkline */
-.sx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0}
-.sx-kpi{border:1px solid var(--line);border-radius:8px;padding:16px 24px;background:var(--surface)}
+.sx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.sx-kpi{padding:16px 24px;min-width:0}.sx-kpi+.sx-kpi{border-left:1px solid var(--line)}
 .sx-kpi dt{font-size:13px;line-height:18px;color:var(--ink2)}
 .sx-kpi dd{margin:6px 0 0}
 .sx-kv{display:flex;align-items:center;gap:10px}.sx-kv b{font-size:28px;line-height:34px;font-weight:700}
@@ -517,6 +517,7 @@ html.dark .s1.c .dev-laptop .scr{box-shadow:0 0 0 1px rgba(102,168,255,.22),0 24
 .ctr span{display:block;line-height:1.3}
 .sx-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:24px;min-width:0}
 .sx-card h3{margin:0;font-size:18px;line-height:24px;font-weight:700}
+.sx-br .dc-e{margin-bottom:2px}.sx-br h3{font-size:20px;line-height:26px}
 .sx-sub{margin:0;font-size:13px;line-height:18px;color:var(--ink2)}
 .sx #ctxCard{width:100%!important;height:100%}
 .sx #ctxCard .dc{height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;border-color:var(--line);border-radius:8px}
@@ -860,8 +861,8 @@ html.dark .dev-ph{border-color:#3d3d3d;background:#050505}
 .dp-main{padding:12px}
 .dp-crumb{margin:0;font-size:11px;color:var(--ink2)}
 .dp-h{margin:2px 0 10px;font-size:17px;font-weight:700;color:var(--ink)}
-.dp-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
-.dp-kpis div{padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.dp-kpis{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 0 10px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.dp-kpis div{padding:8px 12px}.dp-kpis div+div{border-left:1px solid var(--line)}
 .dp-kpis dt{font-size:11px;color:var(--ink2)}.dp-kpis dd{margin:0;font-size:17px;font-weight:700;color:var(--ink)}
 .s-end .dev-mon{display:none}.s-end .dev-ph{display:block}
 @media (max-width:760px){
@@ -1242,7 +1243,11 @@ const CAMPS=[ // name, channel, spend, budget, % of budget, conversions, ROAS, s
  ['Holiday video prospecting','Display','$12.7K','$20K',64,'610',1.9,'on','Active'],
  ['Last-minute shipping','Search','$6.2K','$10K',62,'1,020',5.9,'on','Active']];
 /* daily spend per channel; each series sums exactly to its 30-day donut total */
-const DAYS=30,SER=CHN.map(([n,tot,c],k)=>{const raw=[...Array(DAYS)].map((_,i)=>1+.28*Math.sin(i/3.1+k*1.7)+.14*Math.sin(i/1.4+k)+i/50);
+/* day 0 = Tue Nov 10, 2026. Weekends dip (Paid Social rises), Black Friday (Nov 27) and Cyber Monday (Nov 30) spike, plus seeded day-to-day noise */
+const DAYS=30,NOISE=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)-.5},
+ PROMO=[[17,[1.1,.8,.5,.6]],[18,[.45,.35,.2,.25]],[20,[.85,.6,.35,.5]],[21,[.3,.2,.1,.15]]],
+ SER=CHN.map(([n,tot,c],k)=>{const raw=[...Array(DAYS)].map((_,i)=>{const we=[4,5].includes(i%7)?(k===1?.18:-.24):0,pr=PROMO.find(p=>p[0]===i);
+  return Math.max(.25,1+.18*Math.sin(i/3.1+k*1.7)+we+.34*NOISE(i,k)+(pr?pr[1][k]:0)+i/70)});
  const s=raw.reduce((a,b)=>a+b,0),v=raw.map(r=>Math.round(r/s*tot*1000));v[DAYS-1]+=tot*1000-v.reduce((a,b)=>a+b,0);return{n,c,v}});
 const smooth=pts=>pts.map((p,i)=>{if(!i)return`M${p[0].toFixed(1)},${p[1].toFixed(1)}`;const p0=pts[i-2]||pts[i-1],p1=pts[i-1],p3=pts[i+1]||p;
  return`C${(p1[0]+(p[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p[1]-p0[1])/6).toFixed(1)} ${(p[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p[0].toFixed(1)},${p[1].toFixed(1)}`}).join('');
@@ -1260,8 +1265,8 @@ const kspark=k=>{const W=200,pts=[...Array(16)].map((_,i)=>[i*W/15,18-6*Math.sin
 /* phones get a phone: a mobile version of the campaign page with the live card at the Stacked size */
 const phoneMock=()=>`<div class="dev-ph"><div class="dp-scr"><div class="dp-hd"><img src="${S.dark?'img/epsilon-logo-white.png':'img/epsilon-logo.png'}" alt="Epsilon" height="18"><span>PeopleCloud</span></div><div class="dp-main"><p class="dp-crumb">Campaigns / Holiday 2026</p><p class="dp-h">Holiday 2026 campaign</p><dl class="dp-kpis">${KPIS.slice(0,2).map(k=>`<div><dt>${k.label}</dt><dd>${k.value}</dd></div>`).join('')}</dl><div class="dp-card"></div></div></div></div>`;
 const kpiTiles=()=>`<dl class="sx-kpis sx-dim">${KPIS.map((k,i)=>`<div class="sx-kpi"><dt>${k.label}</dt><dd><div class="sx-kv"><b>${k.value}</b><span class="sx-pill ${tone(k)}"><span class="sr">${k.dir==='up'?'Up':'Down'} </span>${arrow(k.dir)}${k.delta}</span></div><span class="sx-cap">vs prior 30 days</span>${kspark(i)}</dd></div>`).join('')}</dl>`;
-function sxChart(){const W=478,H=196,T=8,B=26,G=40,max=6000,x=i=>G+i*(W-6-G)/(DAYS-1),y=v=>(H-B)-v/max*(H-B-T);
- const tk=[0,2000,4000,6000],lab=t=>t?`$${t/1000}K`:'$0';
+function sxChart(){const W=478,H=196,T=8,B=26,G=40,max=Math.ceil(Math.max(...SER.flatMap(s=>s.v))/2000)*2000,x=i=>G+i*(W-6-G)/(DAYS-1),y=v=>(H-B)-v/max*(H-B-T);
+ const tk=[...Array(max/2000+1)].map((_,i)=>i*2000),lab=t=>t?`$${t/1000}K`:'$0';
  return`<div class="sx-lg">${CHN.map(([n,,c])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join('')}</div>
  <svg class="sx-lc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily spend by channel over the last 30 days. Totals: Email $100K, Paid Social $75K, Display $50K, Search $25K.">
   ${tk.map(t=>`<line class="gl" x1="${G}" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="0" y="${y(t)+4.5}">${lab(t)}</text>`).join('')}
@@ -1282,7 +1287,7 @@ function sxHTML(pre){return`<div class="sx" aria-label="Concept dashboard with s
   <div class="sx-ph sx-dim"><div><div class="sx-crumb"><a href="#" tabindex="-1">Campaigns</a> / Holiday 2026</div><h2>Holiday 2026 campaign</h2></div>
    <div class="sx-acts"><span class="sx-live"><i></i>Updated just now</span><span class="sx-date">Nov 10 – Dec 9, 2026 ${ic('chev')}</span><button class="btn sec" tabindex="-1">Export</button><button class="btn pri" tabindex="-1">New campaign</button></div></div>
   ${kpiTiles()}
-  <div class="sx-row"><div id="ctxCard"></div><div class="sx-card sx-dim sx-link"><h3>Spend over time</h3><p class="sx-sub">Daily spend by channel · Last 30 days</p>${sxChart()}</div></div>
+  <div class="sx-row"><div id="ctxCard"></div><div class="sx-card sx-br sx-dim sx-link"><div class="dc-e">PeopleCloud · Holiday 2026</div><h3>Spend over time</h3><p class="sx-sub">Daily spend by channel · Last 30 days</p>${sxChart()}</div></div>
   ${sxTable()}
  </div></div></div>`}
 const narrow=matchMedia('(max-width: 899px)');
