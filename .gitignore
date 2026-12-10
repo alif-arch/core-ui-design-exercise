@@ -1,0 +1,6 @@
+.DS_Store
+# working notes and the old draft stay out of the public site
+CLAUDE.md
+case-study-v1.html
+# screenshots used only by the old draft
+img/*.webp
